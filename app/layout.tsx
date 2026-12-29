@@ -18,8 +18,8 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: "Happy Birthday, Nur Ayu Faisah ❤️",
-  description: "A special birthday gift for Nur Ayu Faisah ❤️",
+  title: "Haii, Adinda Suminar ❤️",
+  description: "A special birthday gift for Adinda Suminar ❤️",
 };
 
 export default function RootLayout({
