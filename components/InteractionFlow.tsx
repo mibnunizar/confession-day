@@ -340,7 +340,7 @@ const LoveMeterStep = ({ onComplete }: { onComplete: () => void }) => {
 
 // --- Step 4: Typewriter ---
 const TypewriterStep = ({ onComplete }: { onComplete: () => void }) => {
-    const text = "Sayanggg, Aku Mau Tunjukin Galeri Orang Kesayanganku 🤍";
+    const text = "Hebat Yaa Kamuuu, Sekarang Kamu Bisa Liat Galeri Orang Kesayanganku ♡";
     const [displayedText, setDisplayedText] = useState("");
     const [isDeleting, setIsDeleting] = useState(false);
 
