@@ -132,6 +132,8 @@ function buildItems(pool: ImageItem[], seg: number): ItemDef[] {
   }));
 }
 
+const isVideo = (src: string) => /\.(mp4|webm)$/i.test(src);
+
 function computeItemBaseRotation(offsetX: number, offsetY: number, sizeX: number, sizeY: number, segments: number) {
   const unit = 360 / segments / 2;
   const rotateY = unit * (offsetX + (sizeX - 1) / 2);
@@ -458,6 +460,12 @@ export default function DomeGallery({
       const overlay = viewerRef.current?.querySelector('.enlarge') as HTMLElement | null;
       if (!overlay) return;
 
+      const video = overlay.querySelector('video');
+      if (video) {
+        video.pause();
+        document.querySelector('audio')?.play().catch(() => {});
+      }
+
       const refDiv = parent.querySelector('.item__image--reference') as HTMLElement | null;
 
       const originalPos = originalTilePositionRef.current;
@@ -647,11 +655,24 @@ export default function DomeGallery({
     overlay.style.cssText = `position:absolute; left:${frameR.left - mainR.left}px; top:${frameR.top - mainR.top}px; width:${frameR.width}px; height:${frameR.height}px; opacity:0; z-index:30; will-change:transform,opacity; transform-origin:top left; transition:transform ${enlargeTransitionMs}ms ease, opacity ${enlargeTransitionMs}ms ease; border-radius:${openedImageBorderRadius}; overflow:hidden; box-shadow:0 10px 30px rgba(0,0,0,.35);`;
     const rawSrc = parent.dataset.src || (el.querySelector('img') as HTMLImageElement)?.src || '';
     const rawAlt = parent.dataset.alt || (el.querySelector('img') as HTMLImageElement)?.alt || '';
-    const img = document.createElement('img');
-    img.src = rawSrc;
-    img.alt = rawAlt;
-    img.style.cssText = `width:100%; height:100%; object-fit:cover; filter:${grayscale ? 'grayscale(1)' : 'none'};`;
-    overlay.appendChild(img);
+    const media = document.createElement(isVideo(rawSrc) ? 'video' : 'img');
+    media.src = rawSrc;
+    media.style.cssText = `width:100%; height:100%; object-fit:cover; filter:${grayscale ? 'grayscale(1)' : 'none'};`;
+    if (media instanceof HTMLVideoElement) {
+      media.loop = true;
+      media.playsInline = true;
+      media.style.objectFit = 'contain';
+      media.style.background = '#000';
+      // Lagu latar berhenti dulu selama video diputar
+      document.querySelector('audio')?.pause();
+      media.play().catch(() => {
+        media.muted = true;
+        media.play().catch(() => {});
+      });
+    } else {
+      media.alt = rawAlt;
+    }
+    overlay.appendChild(media);
     viewerRef.current!.appendChild(overlay);
     const tx0 = tileR.left - frameR.left;
     const ty0 = tileR.top - frameR.top;
@@ -945,16 +966,31 @@ export default function DomeGallery({
                       backfaceVisibility: 'hidden'
                     }}
                   >
-                    <img
-                      src={it.src}
-                      draggable={false}
-                      alt={it.alt}
-                      className="w-full h-full object-cover pointer-events-none"
-                      style={{
-                        backfaceVisibility: 'hidden',
-                        filter: `var(--image-filter, ${grayscale ? 'grayscale(1)' : 'none'})`
-                      }}
-                    />
+                    {isVideo(it.src) ? (
+                      <>
+                        <video
+                          src={`${it.src}#t=0.1`}
+                          muted
+                          playsInline
+                          preload="metadata"
+                          className="w-full h-full object-cover pointer-events-none"
+                        />
+                        <span className="absolute inset-0 flex items-center justify-center text-3xl text-white drop-shadow-lg pointer-events-none">
+                          ▶
+                        </span>
+                      </>
+                    ) : (
+                      <img
+                        src={it.src}
+                        draggable={false}
+                        alt={it.alt}
+                        className="w-full h-full object-cover pointer-events-none"
+                        style={{
+                          backfaceVisibility: 'hidden',
+                          filter: `var(--image-filter, ${grayscale ? 'grayscale(1)' : 'none'})`
+                        }}
+                      />
+                    )}
                   </div>
                 </div>
               ))}
