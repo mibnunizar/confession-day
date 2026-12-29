@@ -30,6 +30,7 @@ export default function Home() {
     '/20.jpeg',
     '/21.jpeg',
     '/22.jpeg',
+    '/23.jpeg',
   ];
 
   return (
